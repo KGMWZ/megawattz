@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Megawattz</title>
+<meta name="description" content="Talk to Megawattz about EV charging for your fleet or site.">
+<link rel="icon" type="image/svg+xml" href="assets/megawattz-icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="index.html"><img src="assets/megawattz-logo.png" alt="Megawattz"></a>
+  <nav><a href="solutions.html">Solutions</a><a href="about.html">About</a><a class="btn" href="contact.html">Talk to us</a></nav>
+</div></header>
+
+<main>
+  <div class="wrap page-head">
+    <span class="label">Contact</span>
+    <h1>Talk to us</h1>
+    <p class="lede">Tell us a little about your fleet or site.</p>
+  </div>
+
+  <section style="padding-top:16px">
+    <div class="wrap contact-grid">
+      <!-- No backend yet: submitting opens an email to karan@megawattz.in with the details filled in. -->
+      <form id="f">
+        <div><label for="name">Name</label><input id="name" required></div>
+        <div><label for="company">Company</label><input id="company" required></div>
+        <div><label for="role">I am a</label>
+          <select id="role"><option>Fleet operator</option><option>Site owner</option><option>Logistics park or warehouse</option><option>Charging business</option><option>Other</option></select></div>
+        <div><label for="city">City</label><input id="city"></div>
+        <div><label for="email">Email</label><input id="email" type="email" required></div>
+        <div><label for="phone">Phone</label><input id="phone" type="tel"></div>
+        <div class="full"><label for="msg">Anything we should know</label><textarea id="msg" placeholder="Site location, fleet size, what you're looking for"></textarea></div>
+        <div class="full"><button class="btn" type="submit">Send</button></div>
+      </form>
+      <div class="details">
+        <div><span>Email</span><a href="mailto:karan@megawattz.in">karan@megawattz.in</a></div>
+        <div><span>Office</span>3rd Floor, Delta Tower, Plot 54, Sector 44,<br>Gurugram, Haryana 122003</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <div><img src="assets/megawattz-logo.png" alt="Megawattz"><div>3rd Floor, Delta Tower, Plot 54, Sector 44, Gurugram, Haryana 122003</div></div>
+  <div class="links"><a href="solutions.html">Solutions</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="mailto:karan@megawattz.in">karan@megawattz.in</a></div>
+  <div>&copy; 2026 Megawattz</div>
+</div></footer>
+<script>
+  const topic = new URLSearchParams(location.search).get("topic");
+  if (topic) document.getElementById("msg").value = "Interested in: " + ({ captive: "Captive charging", leasing: "Charger leasing", public: "Public charging" }[topic] || topic) + "\n";
+  document.getElementById("f").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = (id) => document.getElementById(id).value.trim();
+    const body = `Name: ${v("name")}\nCompany: ${v("company")}\nI am a: ${v("role")}\nCity: ${v("city")}\nEmail: ${v("email")}\nPhone: ${v("phone")}\n\n${v("msg")}`;
+    location.href = "mailto:karan@megawattz.in?subject=" + encodeURIComponent("Website enquiry: " + v("company")) + "&body=" + encodeURIComponent(body);
+  });
+</script>
+</body>
+</html>
