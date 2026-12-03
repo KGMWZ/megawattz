@@ -24,8 +24,9 @@
 
   <section style="padding-top:16px">
     <div class="wrap contact-grid">
-      <!-- No backend yet: submitting opens an email to karan@megawattz.in with the details filled in. -->
+      <!-- Enquiries are posted to a Google Apps Script web app that adds a row to the Megawattz enquiries Google Sheet and emails karan@megawattz.in. -->
       <form id="f">
+        <input type="text" id="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
         <div><label for="name">Name</label><input id="name" required></div>
         <div><label for="company">Company</label><input id="company" required></div>
         <div><label for="role">I am a</label>
@@ -34,7 +35,7 @@
         <div><label for="email">Email</label><input id="email" type="email" required></div>
         <div><label for="phone">Phone</label><input id="phone" type="tel"></div>
         <div class="full"><label for="msg">Anything we should know</label><textarea id="msg" placeholder="Site location, fleet size, what you're looking for"></textarea></div>
-        <div class="full"><button class="btn" type="submit">Send</button></div>
+        <div class="full"><button class="btn" type="submit" id="send">Send</button><p id="status" role="status" aria-live="polite" style="margin:12px 0 0"></p></div>
       </form>
       <div class="details">
         <div><span>Email</span><a href="mailto:karan@megawattz.in">karan@megawattz.in</a></div>
@@ -52,11 +53,24 @@
 <script>
   const topic = new URLSearchParams(location.search).get("topic");
   if (topic) document.getElementById("msg").value = "Interested in: " + ({ captive: "Captive charging", leasing: "Charger leasing", public: "Public charging" }[topic] || topic) + "\n";
-  document.getElementById("f").addEventListener("submit", (e) => {
+  // Google Apps Script web app URL (Deploy > Web app in the enquiries sheet's Apps Script project)
+  const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbxdncsKEy31lLx1ivdZjGDP-06DstSMWI31RyiBVqA_8mcGnvOYPj4LDZMvgJDLNC6Z/exec";
+  const form = document.getElementById("f"), send = document.getElementById("send"), status = document.getElementById("status");
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const v = (id) => document.getElementById(id).value.trim();
-    const body = `Name: ${v("name")}\nCompany: ${v("company")}\nI am a: ${v("role")}\nCity: ${v("city")}\nEmail: ${v("email")}\nPhone: ${v("phone")}\n\n${v("msg")}`;
-    location.href = "mailto:karan@megawattz.in?subject=" + encodeURIComponent("Website enquiry: " + v("company")) + "&body=" + encodeURIComponent(body);
+    if (v("hp")) return; // spam bot filled the hidden field
+    const data = new URLSearchParams({ name: v("name"), company: v("company"), role: v("role"), city: v("city"), email: v("email"), phone: v("phone"), message: v("msg"), page: location.href });
+    send.disabled = true; send.textContent = "Sending…"; status.textContent = "";
+    try {
+      await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: data });
+      form.reset();
+      status.textContent = "Thank you. We have your details and will be in touch shortly.";
+    } catch (err) {
+      status.innerHTML = 'Sorry, that did not go through. Please email us at <a href="mailto:karan@megawattz.in">karan@megawattz.in</a>.';
+    } finally {
+      send.disabled = false; send.textContent = "Send";
+    }
   });
 </script>
 </body>
