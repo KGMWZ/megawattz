@@ -142,3 +142,28 @@ footer .links{display:flex;gap:22px}
 @media (max-width:440px){
   .nav{height:auto;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;row-gap:10px}
 }
+
+/* careers */
+.job{border-top:3px solid var(--purple);padding:24px 0 8px;margin-bottom:40px}
+.job-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+.job-head>div{min-width:0}
+.job h2{margin-bottom:.2em}
+.job-sub{color:var(--grey);margin-bottom:14px}
+.facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.facts li{padding:9px 0;border-bottom:1px solid var(--rule);font-size:15.5px}
+.facts span{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+.job details{margin-top:18px}
+.job summary{cursor:pointer;font-weight:600;color:var(--purple);font-size:15px}
+.job summary:hover{text-decoration:underline}
+.jd{max-width:820px;padding-top:12px}
+.jd h3{margin:1.2em 0 .4em}
+.jd ul,.jd ol{margin:0 0 1em;padding-left:22px}
+.jd li{margin-bottom:6px}
+input[type=file]{padding:9px;background:var(--wash)}
+.consent{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start}
+.consent input{width:18px;height:18px;margin:3px 0 0;padding:0}
+.consent label{font-weight:400;font-size:14px;color:var(--grey);margin:0}
+@media (max-width:880px){
+  .job-head{flex-direction:column;gap:16px}
+  .facts{grid-template-columns:1fr}
+}
