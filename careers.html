@@ -149,7 +149,7 @@
   <section class="rule-top" id="apply">
     <div class="wrap apply-wrap">
       <!-- Applications are posted to a Google Apps Script web app that adds a row to the Megawattz careers Google Sheet,
-           saves the resume to a private Google Drive folder per role, and emails karan@megawattz.in. -->
+           saves the resume to a private Google Drive folder per role, and sends an email alert. -->
       <div>
         <span class="label">Apply</span>
         <h2>Send us your application</h2>
@@ -169,7 +169,7 @@
           <div class="full"><label for="link">LinkedIn, GitHub or portfolio link</label><input id="link" type="url" placeholder="https://"></div>
           <div class="full"><label for="cv">Resume (PDF or Word, up to 5 MB)</label><input id="cv" type="file" accept=".pdf,.doc,.docx" required></div>
           <div class="full"><label for="why" id="whyLabel">In 3 to 4 lines, why this role?</label><textarea id="why" required></textarea></div>
-          <div class="full consent"><input id="ok" type="checkbox" required><label for="ok">I agree that Megawattz may store and use my details and resume to assess my application. I can ask for my data to be deleted at any time by writing to karan@megawattz.in.</label></div>
+          <div class="full consent"><input id="ok" type="checkbox" required><label for="ok">I agree that Megawattz may store and use my details and resume to assess my application. I can ask for my data to be deleted at any time through the <a href="contact.html">contact page</a>.</label></div>
           <div class="full"><button class="btn" type="submit" id="send">Submit application</button><p id="status" role="status" aria-live="polite"></p></div>
         </form>
       </div>
@@ -232,7 +232,7 @@
       form.reset(); setRole("");
       status.textContent = "Thank you. We have your application and will be in touch if you are shortlisted.";
     } catch (err) {
-      status.innerHTML = 'Sorry, that did not go through. Please email your resume to <a href="mailto:karan@megawattz.in?subject=Application">karan@megawattz.in</a>.';
+      status.textContent = "Sorry, that did not go through. Please check your connection and try again in a few minutes.";
     } finally {
       send.disabled = false; send.textContent = "Submit application";
     }
