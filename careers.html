@@ -167,7 +167,7 @@
           <div><label for="pay" id="payLabel">Current and expected pay (₹ a month)</label><input id="pay"></div>
           <div><label for="join">When can you join?</label><input id="join" placeholder="Immediately / notice period"></div>
           <div class="full"><label for="link">LinkedIn, GitHub or portfolio link</label><input id="link" type="url" placeholder="https://"></div>
-          <div class="full"><label for="cv">Resume (PDF or Word, up to 5 MB)</label><input id="cv" type="file" accept=".pdf,.doc,.docx" required></div>
+          <div class="full"><label for="cv">Resume (PDF or .docx, up to 5 MB)</label><input id="cv" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></div>
           <div class="full"><label for="why" id="whyLabel">In 3 to 4 lines, why this role?</label><textarea id="why" required></textarea></div>
           <div class="full consent"><input id="ok" type="checkbox" required><label for="ok">I agree that Megawattz may store and use my details and resume to assess my application. I can ask for my data to be deleted at any time through the <a href="contact.html">contact page</a>.</label></div>
           <div class="full"><button class="btn" type="submit" id="send">Submit application</button><p id="status" role="status" aria-live="polite"></p></div>
@@ -215,7 +215,7 @@
     if (!form.reportValidity()) return;
     if ($("hp").value || Date.now() - started < 4000) return; // bots: filled the hidden field or submitted instantly
     const file = $("cv").files[0];
-    if (!/\.(pdf|docx?)$/i.test(file.name)) { status.textContent = "Please upload your resume as a PDF or Word file."; return; }
+    if (!/\.(pdf|docx)$/i.test(file.name)) { status.textContent = "Please upload your resume as a PDF or .docx file."; return; }
     if (file.size > MAX_MB * 1024 * 1024) { status.textContent = "Your resume is larger than 5 MB. Please upload a smaller file."; return; }
     const v = (id) => $(id).value.trim();
     send.disabled = true; send.textContent = "Submitting…";
@@ -223,12 +223,18 @@
       const payload = {
         role: v("role"), name: v("name"), phone: v("phone"), email: v("email"), city: v("city"), org: v("org"),
         experience: v("exp"), pay: v("pay"), join: v("join"), link: v("link"), why: v("why"), consent: $("ok").checked ? "Yes" : "No",
-        page: location.href, fileName: file.name, mimeType: file.type || "application/octet-stream", fileData: await readFile(file)
+        page: location.href, hp: $("hp").value, t: Date.now() - started, fileName: file.name, mimeType: file.type || "application/octet-stream", fileData: await readFile(file)
       };
       // text/plain body keeps this a "simple" request (no CORS preflight), so the script's reply can be read
       const res = await fetch(CAREERS_ENDPOINT, { method: "POST", body: JSON.stringify(payload) });
       const out = await res.json();
-      if (!out.ok) throw new Error(out.error || "failed");
+      if (!out.ok) {
+        const msg = { file: "We could not accept that file. Please upload your resume as a plain PDF or .docx (exported from Word or Google Docs, without macros or embedded files).",
+          duplicate: "We already have your application for this role. Thank you, we will be in touch if you are shortlisted.",
+          email: "Please check your email address.", link: "Please enter the link as a full web address starting with https://" }[out.error];
+        if (msg) { status.textContent = msg; return; }
+        throw new Error(out.error || "failed");
+      }
       form.reset(); setRole("");
       status.textContent = "Thank you. We have your application and will be in touch if you are shortlisted.";
     } catch (err) {
